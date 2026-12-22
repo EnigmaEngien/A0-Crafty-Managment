@@ -1,0 +1,190 @@
+<!doctype html>
+<html
+  lang="en"
+  class="crafty-modal surface-modal modal-no-backdrop"
+  data-surface-id="crafty-manager"
+  data-surface-modal-path="/plugins/crafty_manager/webui/main.html"
+  data-surface-dock-title="Open Crafty Manager in canvas"
+  data-surface-dock-icon="dock_to_right"
+  data-canvas-surface="crafty-manager"
+  data-canvas-modal-path="/plugins/crafty_manager/webui/main.html"
+  data-canvas-dock-title="Open Crafty Manager in canvas"
+  data-canvas-dock-icon="dock_to_right"
+>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crafty Manager</title>
+  <link rel="stylesheet" href="/plugins/crafty_manager/webui/crafty.css">
+  <script type="module" src="/plugins/crafty_manager/webui/crafty-store.js"></script>
+</head>
+<body>
+  <div x-data>
+    <template x-if="$store.craftyManager">
+      <main class="crs-shell"
+            x-init="$store.craftyManager.onOpen()"
+            x-destroy="$store.craftyManager.cleanup()"
+            aria-labelledby="crs-title">
+
+        <header class="crs-header">
+          <span class="crs-icon" aria-hidden="true"><x-icon name="dns"></x-icon></span>
+          <div>
+            <p class="crs-eyebrow">Game server control</p>
+            <h1 class="crs-title" id="crs-title">Crafty Manager</h1>
+            <p class="crs-intro">Monitor and control your Crafty Controller servers</p>
+          </div>
+        </header>
+
+        <!-- Connection -->
+        <section class="crs-card" aria-label="Connection">
+          <div class="crs-card-head">
+            <div class="crs-conn"
+                 :class="$store.craftyManager.connection?.ok ? 'is-ok' : ($store.craftyManager.connection && !$store.craftyManager.connection.ok ? 'is-bad' : '')">
+
+              <template x-if="$store.craftyManager.checking">
+                <span class="crs-quiet"><x-icon name="progress_activity" class="crs-spin"></x-icon> Testing connection</span>
+              </template>
+
+              <template x-if="!$store.craftyManager.checking && $store.craftyManager.connection?.ok">
+                <span class="crs-conn is-ok">
+                  <span class="crs-dot is-live is-pulse"></span>
+                  <span>Connected as <b x-text="$store.craftyManager.connection.user?.username || '?'" style="font-weight:500"></b></span>
+                  <span class="crs-quiet crs-kv">
+                    <b x-text="$store.craftyManager.connection.servers_visible ?? 0"></b>
+                    <span x-text="($store.craftyManager.connection.servers_visible ?? 0) === 1 ? 'server visible' : 'servers visible'"></span>
+                  </span>
+                </span>
+              </template>
+
+              <template x-if="!$store.craftyManager.checking && $store.craftyManager.connection && !$store.craftyManager.connection.ok">
+                <span class="crs-error" x-text="$store.craftyManager.connection.error || 'Connection failed'"></span>
+              </template>
+
+              <template x-if="!$store.craftyManager.checking && !$store.craftyManager.connection">
+                <span class="crs-quiet">Not tested yet - configure base URL and API key in settings</span>
+              </template>
+            </div>
+
+            <button type="button" class="button"
+                    @click="$store.craftyManager.testConnection()"
+                    :disabled="$store.craftyManager.checking">
+              <x-icon name="wifi"></x-icon>
+              <span>Test</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Servers -->
+        <div class="crs-section">
+          <h2>Servers</h2>
+          <div style="display:flex; align-items:center; gap:8px">
+            <span class="crs-count"
+                  x-show="$store.craftyManager.servers.length"
+                  x-text="`${$store.craftyManager.summary.running} running of ${$store.craftyManager.summary.total}`"></span>
+            <button type="button" class="button"
+                    @click="$store.craftyManager.loadServers()"
+                    :disabled="$store.craftyManager.loadingServers">
+              <x-icon name="refresh" :class="$store.craftyManager.loadingServers && 'crs-spin'"></x-icon>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <template x-if="!$store.craftyManager.loadingServers && !$store.craftyManager.servers.length">
+          <div class="crs-empty">
+            <x-icon name="dns"></x-icon>
+            <h3>No servers visible</h3>
+            <p>Either none exist in Crafty, or the API key lacks permission for them</p>
+          </div>
+        </template>
+
+        <template x-for="srv in $store.craftyManager.servers" :key="srv.server_id">
+          <section class="crs-server" :aria-label="srv.server_name">
+            <div class="crs-server-top">
+              <div class="crs-server-name">
+                <span class="crs-dot" :class="srv.running ? 'is-live is-pulse' : ''"></span>
+                <span x-text="srv.server_name"></span>
+              </div>
+              <span class="crs-state" :class="srv.running ? 'is-live' : ''">
+                <span x-text="srv.running ? 'Running' : 'Stopped'"></span>
+              </span>
+            </div>
+
+            <div class="crs-meta">
+              <span class="crs-kv"><span>port</span><b x-text="srv.port ?? '-'"></b></span>
+              <span class="crs-kv"><span>players</span><b x-text="srv.players ?? 0"></b></span>
+              <span class="crs-kv" x-show="$store.craftyManager.worldSizeText(srv)">
+                <span>world</span><b x-text="$store.craftyManager.worldSizeText(srv)"></b>
+              </span>
+              <span class="crs-kv" x-show="srv.cpu != null">
+                <span>cpu</span><b x-text="srv.cpu + '%'"></b>
+              </span>
+              <span class="crs-kv" x-show="srv.mem != null">
+                <span>mem</span><b x-text="srv.mem + '%'"></b>
+              </span>
+            </div>
+
+            <template x-if="srv.stats_error">
+              <div class="crs-conn is-bad" style="margin-bottom:12px">
+                <span class="crs-error" x-text="srv.stats_error"></span>
+              </div>
+            </template>
+
+            <div class="crs-actions">
+              <button type="button" class="button"
+                      :disabled="!!$store.craftyManager.actionBusy[srv.server_id]"
+                      @click="$store.craftyManager.doAction(srv.server_id, srv.server_name, 'start')">
+                <x-icon name="play_arrow"></x-icon><span>Start</span>
+              </button>
+              <button type="button" class="button"
+                      :disabled="!!$store.craftyManager.actionBusy[srv.server_id]"
+                      @click="$store.craftyManager.doAction(srv.server_id, srv.server_name, 'stop')">
+                <x-icon name="stop"></x-icon><span>Stop</span>
+              </button>
+              <button type="button" class="button"
+                      :disabled="!!$store.craftyManager.actionBusy[srv.server_id]"
+                      @click="$store.craftyManager.doAction(srv.server_id, srv.server_name, 'restart')">
+                <x-icon name="restart_alt"></x-icon><span>Restart</span>
+              </button>
+              <span class="crs-spacer"></span>
+              <button type="button" class="button"
+                      @click="$store.craftyManager.showLogs(srv.server_id)">
+                <x-icon name="terminal"></x-icon><span>Console</span>
+              </button>
+            </div>
+          </section>
+        </template>
+
+        <!-- Console -->
+        <template x-if="$store.craftyManager.logsFor">
+          <section class="crs-console" aria-label="Live console">
+            <div class="crs-console-head">
+              <div class="crs-console-title">
+                <x-icon name="terminal"></x-icon>
+                <span>Console</span>
+                <span class="crs-quiet"
+                      x-text="$store.craftyManager.servers.find(s => s.server_id === $store.craftyManager.logsFor)?.server_name || ''"></span>
+              </div>
+              <button type="button" class="button" @click="$store.craftyManager.closeLogs()">
+                <x-icon name="close"></x-icon><span>Close</span>
+              </button>
+            </div>
+            <pre class="crs-out"><template x-if="$store.craftyManager.loadingLogs"><span>Loading…</span></template><template x-for="(line, i) in $store.craftyManager.logLines" :key="i"><span x-text="line + '\n'"></span></template></pre>
+            <div class="crs-command">
+              <input class="form-control" type="text" placeholder="Send console command"
+                     x-model="$store.craftyManager.commandText"
+                     @keydown.enter="$store.craftyManager.sendCommand()" />
+              <button type="button" class="button confirm"
+                      :disabled="$store.craftyManager.sendingCommand || !$store.craftyManager.commandText.trim()"
+                      @click="$store.craftyManager.sendCommand()">
+                <x-icon name="send"></x-icon><span>Send</span>
+              </button>
+            </div>
+          </section>
+        </template>
+
+      </main>
+    </template>
+  </div>
+</body>
+</html>

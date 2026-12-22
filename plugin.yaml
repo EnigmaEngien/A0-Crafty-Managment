@@ -1,0 +1,8 @@
+name: crafty_manager
+title: Crafty Manager
+description: Manage Crafty Controller game servers from Agent Zero - connection check, server dashboard with start/stop, and live console. Provides structured agent tools for reliable Crafty API access.
+version: 0.1.0
+settings_sections:
+  - external
+per_project_config: false
+per_agent_config: false

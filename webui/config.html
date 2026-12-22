@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Crafty Manager Settings</title>
+  <link rel="stylesheet" href="/plugins/crafty_manager/webui/crafty.css">
+  <script type="module" src="/plugins/crafty_manager/webui/config-store.js"></script>
+  <script type="module">
+    import { store } from "/components/plugins/plugin-settings-store.js";
+  </script>
+</head>
+<body>
+  <div x-data>
+    <template x-if="$store.craftyManagerConfig">
+      <main class="crs-shell" aria-labelledby="crs-settings-title">
+
+        <header class="crs-header">
+          <span class="crs-icon" aria-hidden="true"><x-icon name="dns"></x-icon></span>
+          <div>
+            <p class="crs-eyebrow">Plugin settings</p>
+            <h1 class="crs-title" id="crs-settings-title">Crafty Manager</h1>
+            <p class="crs-intro">Connect Agent Zero to your Crafty Controller</p>
+          </div>
+        </header>
+
+        <section class="crs-card" aria-label="Connection settings">
+          <div class="crs-field">
+            <label for="crs-base-url">Base URL</label>
+            <input id="crs-base-url" class="form-control" type="text"
+                   placeholder="https://192.168.1.10:8443"
+                   x-model="config.base_url"
+                   autocomplete="off" spellcheck="false" />
+            <p class="crs-help">Full URL including https and port, as shown in your browser for Crafty</p>
+          </div>
+
+          <div class="crs-field">
+            <label for="crs-api-key">API key</label>
+            <div class="crs-key-row">
+              <input id="crs-api-key" class="form-control"
+                     :type="$store.craftyManagerConfig.showKey ? 'text' : 'password'"
+                     placeholder="Paste the API key (JWT bearer token)"
+                     x-model="config.api_key"
+                     autocomplete="off" autocapitalize="off" spellcheck="false" />
+              <button type="button" class="button"
+                      @click="$store.craftyManagerConfig.showKey = !$store.craftyManagerConfig.showKey"
+                      :aria-pressed="$store.craftyManagerConfig.showKey">
+                <x-icon :name="$store.craftyManagerConfig.showKey ? 'visibility_off' : 'visibility'"></x-icon>
+              </button>
+            </div>
+            <p class="crs-help">Create it in Crafty under Config, API Keys. The key needs full access so server actions are allowed</p>
+          </div>
+
+          <div class="crs-check">
+            <input class="form-check-input" type="checkbox" id="crs-verify-tls" x-model="config.verify_tls" />
+            <div>
+              <label class="crs-check-text" for="crs-verify-tls">Verify TLS certificate</label>
+              <p class="crs-help">Keep off for self-signed certificates</p>
+            </div>
+          </div>
+
+          <div class="crs-card-head">
+            <button type="button" class="button confirm"
+                    @click="$store.craftyManagerConfig.test()"
+                    :disabled="$store.craftyManagerConfig.testing">
+              <x-icon :name="$store.craftyManagerConfig.testing ? 'progress_activity' : 'wifi'
+                      :class="$store.craftyManagerConfig.testing && 'crs-spin'"></x-icon>
+              <span x-text="$store.craftyManagerConfig.testing ? 'Testing…' : 'Test connection'"></span>
+            </button>
+            <span class="crs-help">Save first, then test</span>
+          </div>
+
+          <div class="crs-status"
+               :class="$store.craftyManagerConfig.result?.ok ? 'is-ok' : ($store.craftyManagerConfig.result ? 'is-bad' : '')">
+            <template x-if="$store.craftyManagerConfig.testing">
+              <span class="crs-quiet">Testing…</span>
+            </template>
+            <template x-if="!$store.craftyManagerConfig.testing && $store.craftyManagerConfig.result?.ok">
+              <span class="crs-conn is-ok">
+                <span class="crs-dot is-live"></span>
+                <span x-text="`Connected as ${$store.craftyManagerConfig.result.user?.username || '?'} - ${$store.craftyManagerConfig.result.servers_visible ?? 0} servers visible`"></span>
+              </span>
+            </template>
+            <template x-if="!$store.craftyManagerConfig.testing && $store.craftyManagerConfig.result && !$store.craftyManagerConfig.result.ok">
+              <span class="crs-error" x-text="$store.craftyManagerConfig.result.error || 'Connection failed'"></span>
+            </template>
+          </div>
+        </section>
+
+      </main>
+    </template>
+  </div>
+</body>
+</html>

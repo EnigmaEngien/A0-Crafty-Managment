@@ -1,0 +1,164 @@
+/* Crafty Manager - built on Agent Zero design tokens.
+   Quiet chrome, mono figures, semantic green only. */
+
+/* Surface chains (canvas + modal): fill height, scroll inside the shell.
+   Mirrors multi-root.css so the panel scrolls and expands in the canvas. */
+.crafty-canvas-surface > x-component,
+.crafty-canvas-surface > x-component > div[x-data],
+.modal-inner.crafty-modal .modal-scroll,
+.modal-inner.crafty-modal .modal-bd.crafty-modal-body,
+.modal-inner.crafty-modal .modal-bd.crafty-modal-body > x-component,
+.modal-inner.crafty-modal .modal-bd.crafty-modal-body > x-component > div[x-data] {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+}
+
+.crafty-canvas-surface > x-component > div[x-data] > .crs-shell,
+.modal-inner.crafty-modal .crs-shell {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.crs-shell {
+  --crs-muted: color-mix(in srgb, var(--color-text) 58%, var(--color-background));
+  --crs-faint: color-mix(in srgb, var(--color-text) 6%, transparent);
+  --crs-line: color-mix(in srgb, var(--color-text) 12%, transparent);
+  --crs-ok: var(--color-success, #16a34a);
+  --crs-bad: var(--color-danger, #e5484d);
+  --crs-mono: var(--font-family-mono, ui-monospace, "SF Mono", Menlo, Consolas, monospace);
+  box-sizing: border-box;
+  max-width: none;
+  padding: 4px 20px 24px;
+  color: var(--color-text);
+  font-size: 13px;
+}
+
+.crs-shell *,
+.crs-shell *::before,
+.crs-shell *::after { box-sizing: inherit; }
+
+/* Header */
+.crs-header { display: flex; align-items: center; gap: 12px; padding: 16px 0 12px; }
+.crs-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; border-radius: 10px;
+  border: 1px solid var(--crs-line);
+  background: var(--crs-faint);
+  color: var(--crs-muted);
+  flex: 0 0 auto;
+}
+.crs-eyebrow { margin: 0 0 2px; font-size: 12px; color: var(--crs-muted); }
+.crs-title { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.crs-intro { margin: 2px 0 0; font-size: 12px; color: var(--crs-muted); }
+
+/* Cards */
+.crs-card { border: 1px solid var(--crs-line); border-radius: 12px; padding: 16px; margin: 12px 0; }
+.crs-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+/* Connection */
+.crs-conn { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 13px; flex-wrap: wrap; }
+.crs-conn .crs-quiet { color: var(--crs-muted); }
+.crs-conn.is-ok { color: var(--color-text); }
+.crs-conn.is-bad { color: var(--crs-bad); }
+.crs-conn .crs-error { color: var(--crs-bad); word-break: break-word; }
+
+/* Status dot - the signature detail; pulses only while truly live */
+.crs-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--crs-muted); flex: 0 0 auto; }
+.crs-dot.is-live { background: var(--crs-ok); }
+.crs-dot.is-pulse { animation: crs-pulse 2.4s ease-in-out infinite; }
+@keyframes crs-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--crs-ok) 35%, transparent); }
+  50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--crs-ok) 10%, transparent); }
+}
+
+/* Section head */
+.crs-section { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 20px 0 10px; }
+.crs-section h2 { margin: 0; font-size: 13px; font-weight: 600; }
+.crs-count {
+  font-family: var(--crs-mono); font-size: 12px; color: var(--crs-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Server card */
+.crs-server { border: 1px solid var(--crs-line); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+.crs-server-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.crs-server-name { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 600; font-size: 13.5px; }
+.crs-state { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--crs-muted); }
+.crs-state.is-live { color: var(--crs-ok); }
+
+/* Quiet meta line instead of stat pills */
+.crs-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 0 12px; font-size: 12px; color: var(--crs-muted); }
+.crs-kv { display: inline-flex; gap: 6px; align-items: baseline; }
+.crs-kv b {
+  color: var(--color-text); font-weight: 500;
+  font-family: var(--crs-mono); font-variant-numeric: tabular-nums;
+}
+
+.crs-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.crs-spacer { flex: 1 1 auto; }
+
+/* Console - the rich moment of this panel */
+.crs-console {
+  border: 1px solid var(--crs-line);
+  border-radius: 12px;
+  padding: 12px 16px 16px;
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.crs-console-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.crs-console-title { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13px; }
+.crs-out {
+  margin: 0; padding: 12px; border-radius: 8px;
+  max-height: 320px; overflow: auto;
+  background: color-mix(in srgb, var(--color-text) 4%, var(--color-background));
+  font-family: var(--crs-mono);
+  font-size: 12px; line-height: 1.55;
+  white-space: pre-wrap; word-break: break-word;
+  color: color-mix(in srgb, var(--color-text) 86%, var(--color-background));
+  font-variant-numeric: tabular-nums;
+  scrollbar-width: thin;
+}
+.crs-command { display: flex; gap: 8px; margin-top: 8px; }
+.crs-command input { flex: 1 1 auto; min-width: 0; }
+
+/* Empty state */
+.crs-empty { border: 1px dashed var(--crs-line); border-radius: 12px; padding: 24px; text-align: center; color: var(--crs-muted); }
+.crs-empty h3 { margin: 8px 0 4px; font-size: 13px; font-weight: 600; color: var(--color-text); }
+.crs-empty p { margin: 0; font-size: 12px; }
+
+/* Settings form (config.html reuses the same shell) */
+.crs-field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 16px; }
+.crs-field > label { font-size: 12.5px; font-weight: 500; }
+.crs-help { font-size: 12px; color: var(--crs-muted); line-height: 1.45; }
+.crs-key-row { display: flex; gap: 8px; }
+.crs-key-row input { flex: 1 1 auto; min-width: 0; }
+.crs-check { display: flex; align-items: flex-start; gap: 8px; margin: 4px 0 16px; }
+.crs-check input { margin-top: 2px; }
+.crs-check-text { font-size: 12.5px; }
+.crs-status { display: flex; align-items: center; gap: 8px; min-height: 20px; margin-top: 12px; font-size: 12.5px; }
+.crs-status.is-ok { color: var(--crs-ok); }
+.crs-status.is-bad { color: var(--crs-bad); }
+.crs-status .crs-quiet { color: var(--crs-muted); }
+
+.crs-spin { animation: crs-spin 0.9s linear infinite; }
+@keyframes crs-spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 560px) {
+  .crs-shell { padding: 4px 12px 16px; }
+  .crs-meta { gap: 4px 12px; }
+}

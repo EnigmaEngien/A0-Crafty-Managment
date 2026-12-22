@@ -1,0 +1,11 @@
+<div
+  class="right-canvas-surface-panel crafty-canvas-surface"
+  data-surface-id="crafty-manager"
+  :class="{
+    'is-active': $store.rightCanvas?.isSurfaceVisible('crafty-manager'),
+    'is-mounted': $store.rightCanvas?.isSurfaceRendered('crafty-manager')
+  }"
+  :aria-hidden="(!$store.rightCanvas?.isSurfaceVisible('crafty-manager')).toString()"
+>
+  <x-component path="/plugins/crafty_manager/webui/crafty-panel.html" mode="canvas"></x-component>
+</div>

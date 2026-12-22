@@ -1,0 +1,6 @@
+# Crafty Manager settings
+# base_url: full Crafty Controller URL incl. https and port, e.g. https://10.21.0.6:8443
+# api_key: Crafty API key (JWT bearer token from Crafty > Config > API Keys)
+base_url: ""
+api_key: ""
+verify_tls: false
