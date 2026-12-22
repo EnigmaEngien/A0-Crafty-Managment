@@ -22,6 +22,7 @@ start/stop/restart, and a live console.
 | `crafty_action` | Start/stop/restart a server by name or id |
 | `crafty_logs` | Read recent console output (diagnose startup failures) |
 | `crafty_check` | Connection + permission report for the API key |
+| `crafty_console` | Interactive console: send commands, read output (run/send/read) |
 
 ## Permission notes (learned the hard way)
 

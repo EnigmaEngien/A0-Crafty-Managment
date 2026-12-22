@@ -172,9 +172,58 @@ class CraftyClient:
         return [str(x) for x in data[-lines:]]
 
     def send_command(self, server_id, command):
-        return self.request(
-            "POST", f"/servers/{server_id}/stdin", payload={"command": command}, timeout=20
+        """Send a console command.
+
+        Crafty expects the command as the RAW request body (plain text), not
+        wrapped in JSON - the stdin handler passes request.body straight to the
+        server process. A JSON-wrapped command would be typed into the console
+        literally ("Unknown command: {\"command\": ...}").
+        """
+        command = str(command).rstrip("\r\n")
+        if not command:
+            raise CraftyError("Command is empty.")
+        return self.request_raw(
+            "POST",
+            f"/servers/{server_id}/stdin",
+            body=command,
+            timeout=20,
         )
+
+    def request_raw(self, method, path, body, timeout=None):
+        """Request with a plain-text body (used by the stdin endpoint)."""
+        url = f"{self.base_url}/api/v2{path}"
+        req = urllib.request.Request(url, data=body.encode("utf-8"), method=method.upper())
+        req.add_header("Content-Type", "text/plain; charset=utf-8")
+        req.add_header("Authorization", f"Bearer {self.api_key}")
+        ctx = None
+        if url.startswith("https"):
+            ctx = ssl.create_default_context()
+            if not self.verify_tls:
+                ctx.check_hostname = False
+                ctx.verify_mode = ssl.CERT_NONE
+        try:
+            with urllib.request.urlopen(
+                req, timeout=timeout or self.timeout, context=ctx
+            ) as resp:
+                body_text = resp.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            err_body = e.read().decode("utf-8", "replace")
+            raise CraftyError(_describe_http_error(e.code, err_body)) from e
+        except urllib.error.URLError as e:
+            raise CraftyError(
+                f"Cannot reach Crafty at {self.base_url}: {e.reason}."
+            ) from e
+        if not body_text:
+            return {}
+        try:
+            parsed = json.loads(body_text)
+        except json.JSONDecodeError:
+            return {"raw": body_text}
+        if isinstance(parsed, dict) and parsed.get("status") == "error":
+            raise CraftyError(
+                f"Crafty error: {parsed.get('error')} - {parsed.get('error_data', '')}"
+            )
+        return parsed
 
     def check_connection(self):
         report = {"ok": False, "base_url": self.base_url}
